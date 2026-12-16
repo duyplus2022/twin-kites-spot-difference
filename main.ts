@@ -6,27 +6,51 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildDossier } from "./vendor/makefun-game.ts";
 
-// The grader runs with cwd "/", so resolve repo files from this
-// module's own location (MAKEFUN_BOT_DIR when provided).
-const botDir = process.env.MAKEFUN_BOT_DIR ?? dirname(fileURLToPath(import.meta.url));
+// The grading sandbox starts this program with "/" as its working
+// directory, so nothing here may rely on relative paths. Repo files
+// are located through MAKEFUN_BOT_DIR when the sandbox sets it, and
+// otherwise through the directory this module itself lives in.
+function resolveBotDir(): string {
+  const fromEnv = process.env.MAKEFUN_BOT_DIR;
+  if (fromEnv) return fromEnv;
+  return dirname(fileURLToPath(import.meta.url));
+}
+
+const botDir = resolveBotDir();
+
+// Build an absolute path to a file inside the repo, from segments
+// relative to the repo root.
+function repoFile(...parts: string[]): string {
+  return join(botDir, ...parts);
+}
+
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(out, { recursive: true });
-cpSync(join(botDir, "game"), join(out, "game"), { recursive: true });
-cpSync(join(botDir, "screenshots"), join(out, "screenshots"), { recursive: true });
 
-// Copies keep the repo's read-only modes; make everything the grader
-// reads world-readable (dirs 0755, files 0644).
-function fixModes(p: string): void {
-  const st = statSync(p);
-  if (st.isDirectory()) {
-    chmodSync(p, 0o755);
-    for (const name of readdirSync(p)) fixModes(join(p, name));
+// The two asset trees that make up the entry payload.
+const assetTrees = ["game", "screenshots"];
+for (const tree of assetTrees) {
+  cpSync(repoFile(tree), join(out, tree), { recursive: true });
+}
+
+// A copied tree carries the repo's read-only permission bits with
+// it. Walk each copied tree and open the bits up so the grader,
+// running as a different user, can read everything: directories
+// become 0755 and regular files 0644.
+function makeWorldReadable(target: string): void {
+  if (statSync(target).isDirectory()) {
+    chmodSync(target, 0o755);
+    for (const entryName of readdirSync(target)) {
+      makeWorldReadable(join(target, entryName));
+    }
   } else {
-    chmodSync(p, 0o644);
+    chmodSync(target, 0o644);
   }
 }
-fixModes(join(out, "game"));
-fixModes(join(out, "screenshots"));
+
+for (const tree of assetTrees) {
+  makeWorldReadable(join(out, tree));
+}
 
 const caps = {
   text_max_bytes: 163840,
