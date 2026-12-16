@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twin Kites — Spot the Difference</title>
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">🪁</div>
+      <div>
+        <h1>Twin Kites</h1>
+        <div class="subtitle">Spot the Difference · find all 7 changes</div>
+      </div>
+    </div>
+    <div class="hud">
+      <div id="scene-title">Scene 1 · River Kite Festival</div>
+      <div id="counter">Found 0 of 7 — 7 remain</div>
+      <div id="dots"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <div id="clock">0:00</div>
+      <div id="score">Score 0</div>
+    </div>
+  </header>
+  <div class="timebar-wrap"><div id="time-bar"></div></div>
+  <div class="stage">
+    <div class="panel-box">
+      <div class="panel-label">Original</div>
+      <canvas id="panel-a" width="600" height="480"></canvas>
+    </div>
+    <div class="panel-box">
+      <div class="panel-label">Changed</div>
+      <canvas id="panel-b" width="600" height="480"></canvas>
+    </div>
+    <div id="penalty-tag" class="hidden">+5s</div>
+    <div id="overlay" class="hidden">
+      <div class="win-card">
+        <h2>🎉 Scene Complete!</h2>
+        <div id="win-stars">★★★</div>
+        <div id="win-time">Time 0:58 · Mistakes 0 · Score 1050</div>
+        <button id="next-btn">Next Scene →</button>
+      </div>
+    </div>
+  </div>
+  <div class="controls">
+    <div class="btn-row">
+      <button class="scene-btn active">1 · River</button>
+      <button class="scene-btn">2 · Reef</button>
+      <button class="scene-btn">3 · Observatory</button>
+    </div>
+    <div class="btn-row">
+      <button id="hint-btn">Hint (3)  H</button>
+      <button id="restart-btn">Restart  R</button>
+      <button id="sound-btn">Sound: On</button>
+    </div>
+    <div class="help">Click either picture to mark a change · miss = +5s · hint = +10s<br>Keys: ←↑↓→ move ✛ · Tab switch panel · Enter mark · H hint · R restart · 1/2/3 scene</div>
+  </div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
